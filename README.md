@@ -174,20 +174,18 @@ for(int bit = 7; bit >= 0; bit --)
 printf(“\\n”)
 
 }
-
+``` 
 # ECE 528/L Lab 2 — Reflectance Sensor
 
 ## Overview
 
-This lab connects an eight-channel QTRX reflectance sensor array to the MSP432 LaunchPad using GPIO. The program reads the eight sensors as a single byte and uses the onboard LEDs to show the robot’s position relative to a black line.
+This lab connects an eight-channel QTRX reflectance sensor array to the MSP432 LaunchPad using GPIO. The program reads the eight sensor outputs as a single byte and uses the onboard LEDs to indicate the robot’s position relative to a black line.
 
 ## Analysis and Results
 
-The driver charges the sensor outputs, switches the GPIO pins to inputs, and reads them after a short delay. A black surface reflects less infrared light, so the corresponding output takes longer to discharge and reads high at the sampling point.
+The driver charges the sensor outputs, switches the GPIO pins to inputs, and reads them after a short delay. A black surface reflects less infrared light than a light surface, so the corresponding output takes longer to discharge and can still read high when sampled.
 
-The position decoder is expected to produce the following LED outputs.
-
-| Line position | Sensor reading (binary) | LED1 | RGB LED |
+| Line position | Expected sensor reading (binary) | LED1 | RGB LED |
 | --- | --- | --- | --- |
 | Centered | `0001_1000` | Off | Green |
 | Slightly left of center | `0001_1100` | Off | Yellow |
@@ -198,15 +196,16 @@ The position decoder is expected to produce the following LED outputs.
 | Right turn | `0001_1111` | On | Sky blue |
 | T-intersection | `1111_1111` | Off | Blue |
 | Dead end | `0000_0000` | Off | Red |
-| Other pattern | Any other reading | Off | Off |
+| Unrecognized pattern | Any other reading | Off | Off |
+
+## Known Issues or Limitations
+
+- The decoder matches exact eight-bit patterns. If the array crosses the line at an angle or the line width varies, the reading can fall outside the listed patterns and leave both indicator LEDs off.
+- An all-zero reading turns the RGB LED red because the program treats it as a dead end. The same reading can occur if the robot drifts completely off the line, since none of the sensors see the black surface.
 
 ## Author Contributions
 
 Jose Flores and Erendira Miranda worked together on this lab.
-
-
-``` 
-
 
 
 
